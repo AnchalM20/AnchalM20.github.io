@@ -73,9 +73,9 @@ nav .links a:hover,nav .links a:focus-visible{opacity:1;background:var(--deep2)}
   <div>
     <h1>Anchal Maurya</h1>
     <div class="role">Python developer · <em>AI/ML engineer</em></div>
-    <p>I build Python and ML software for the semiconductor industry, from regression-based sensor calibration to anomaly detection, and RAG-based LLM apps served with FastAPI. Before that, I wrote low-latency C++ systems on Linux for trading and stock-exchange platforms.</p>
+    <p>I build Python and ML software for data-heavy applications, from regression models to anomaly detection, and RAG-based LLM apps served with FastAPI. Before that, I wrote low-latency C++ systems on Linux for trading and stock-exchange platforms.</p>
     <div class="cta">
-      <a class="btn p" href="#project">See featured project</a>
+      <a class="btn p" href="#project">See my project</a>
       <div class="soc" data-soc="github linkedin leetcode hackerrank mail"></div>
     </div>
     <ul class="chips"><li>Python</li><li>LLMs</li><li>RAG</li><li>LangChain</li><li>FastAPI</li><li>Vector stores</li><li>C++</li><li>Linux</li></ul>
@@ -88,7 +88,7 @@ nav .links a:hover,nav .links a:focus-visible{opacity:1;background:var(--deep2)}
 <span class="k">from</span> langchain_pinecone <span class="k">import</span> PineconeVectorStore
 <span class="k">from</span> langchain_text_splitters <span class="k">import</span> RecursiveCharacterTextSplitter
 
-<span class="cm"># 1. chunk + embed device docs into a vector store</span>
+<span class="cm"># 1. chunk + embed docs into a vector store</span>
 chunks = RecursiveCharacterTextSplitter(
     chunk_size=<span class="d">800</span>, chunk_overlap=<span class="d">120</span>
 ).split_documents(docs)
@@ -104,7 +104,7 @@ app = FastAPI()
         <span class="k">return</span> <span class="f">escalate</span>(q)          <span class="cm"># support ticket + priority</span>
     <span class="k">return</span> llm.<span class="f">invoke</span>(<span class="f">grounded_prompt</span>(q, hits))</pre>
     </div>
-    <figcaption>A simplified sketch of the FabMind AI flow, not the full source</figcaption>
+    <figcaption>A simplified sketch of a RAG Q&amp;A API</figcaption>
   </figure>
 </div></header>
 
@@ -153,21 +153,15 @@ app = FastAPI()
 @media(max-width:760px){.pcols{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="proj band" id="project"><div class="wrap">
-  <div class="tag">Featured project</div>
-  <h2>FabMind AI: a RAG support copilot for semiconductor devices</h2>
-  <p class="lead">An AI assistant that answers FOUP device support questions from the product documentation, refuses to guess, and escalates to a support ticket when it can't help.</p>
-  <div class="metrics">
-    <div><strong>0%</strong><span>hallucination rate, down from 6% in a basic RAG baseline</span></div>
-    <div><strong>98%</strong><span>answer accuracy on a 49-question evaluation set</span></div>
-    <div><strong>97%</strong><span>top-1 retrieval accuracy</span></div>
-    <div><strong>−19%</strong><span>p95 latency, by filtering on relevance score and skipping LLM calls for off-topic queries</span></div>
-  </div>
+  <div class="tag">Project</div>
+  <h2>RAG-based Q&amp;A assistant</h2>
+  <p class="lead">An internal assistant that answers questions from a small set of product documents, grounded in the source text, with a FastAPI backend.</p>
   <div class="pcols">
     <ul>
-      <li>Built the assistant with LangChain and an OpenAI LLM for FOUP device support.</li>
-      <li>Wrote the ingestion pipeline: chunking, embeddings and Pinecone for semantic search.</li>
-      <li>Removed hallucinations with prompt engineering and context-grounded answers.</li>
-      <li>Exposed FastAPI endpoints with login, chat memory and auto-escalation to support tickets with priority detection.</li>
+      <li>Built with LangChain and an OpenAI LLM.</li>
+      <li>Document ingestion with chunking, embeddings and Pinecone for semantic search.</li>
+      <li>Prompts that keep answers grounded in the retrieved context.</li>
+      <li>FastAPI endpoints with login, chat memory and hand-off to a support ticket when no answer is found.</li>
     </ul>
     <div>
       <h3 style="font-size:18px;margin-bottom:12px">Tech stack</h3>
@@ -231,7 +225,7 @@ footer{background:var(--deep);color:var(--mute);border-top:1px solid var(--edge)
 </style>
 <section class="contact band" id="contact"><div class="wrap">
   <h2>Let's build something with AI.</h2>
-  <p>I'm looking for AI/ML and LLM engineering roles. Happy to talk about RAG, agents, or turning sensor data into decisions.</p>
+  <p>I'm looking for AI/ML and LLM engineering roles. Happy to talk about RAG, agents, or turning data into decisions.</p>
   <div class="soc big" data-soc="mail linkedin github leetcode hackerrank"></div>
   <div class="mail">anchallsm2000@gmail.com</div>
 </div></section>
@@ -249,10 +243,10 @@ document.getElementById('groups').innerHTML=groups.map(g=>`<div class="${g.s?'sy
 
 const jobs=[
  {t:"Software Developer",c:"InsightSilica Pvt. Ltd · Mumbai",w:"Apr 2026 – Present",now:1,u:["Python","ML","NumPy","Pandas","PyQt","SQLAlchemy"],p:[
-  "Built per-sensor quadratic regression models with NumPy and Pandas to improve wafer temperature calibration accuracy.",
+  "Built quadratic regression models with NumPy and Pandas to improve calibration accuracy of measurement data.",
   "Implemented ML-based anomaly and outlier detection to flag faulty sensors, improving monitoring and analysis efficiency by <b>~30%</b>.",
-  "Built IDW spatial interpolation for wafer heatmaps and uniformity metrics (%NU, σ/Mean) from sparse sensor data.",
-  "Designed data collection pipelines with firmware API integration for FOUP and wafer sensors: job management, visualization and access control.",
+  "Built spatial interpolation (IDW) and statistical metrics to turn sparse measurements into heatmaps.",
+  "Designed data collection pipelines with firmware API integration: job management, visualization and access control.",
   "Led development end to end, from requirements and database schema to delivery, with senior management."]},
  {t:"System Analyst – Consultant",c:"NuSummit Technologies (NSEIT) · Mumbai",w:"Aug 2025 – Mar 2026",u:["C++","Linux","GDB","strace","TCP/UDP"],x:1,p:[
   "Wrote automated validation scripts for Market Data, Order Book and Trade Book entries, improving end-of-day validation efficiency by about <b>30%</b>.",
