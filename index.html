@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anchal Maurya | Python & AI/ML Engineer</title>
-<meta name="description" content="Portfolio of Anchal Maurya, Python developer and AI/ML engineer: RAG, LLMs, LangChain, FastAPI, ML and C++ on Linux.">
+<meta name="description" content="Portfolio of Anchal Maurya, Python developer and AI/ML engineer: RAG, LLMs, LangChain, FastAPI, PostgreSQL/pgvector, AWS, ML and C++ on Linux.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -78,30 +78,34 @@ nav .links a:hover,nav .links a:focus-visible{opacity:1;background:var(--deep2)}
       <a class="btn p" href="#project">See my project</a>
       <div class="soc" data-soc="github linkedin leetcode hackerrank mail"></div>
     </div>
-    <ul class="chips"><li>Python</li><li>LLMs</li><li>RAG</li><li>LangChain</li><li>FastAPI</li><li>Vector stores</li><li>C++</li><li>Linux</li></ul>
+    <ul class="chips"><li>Python</li><li>LLMs</li><li>RAG</li><li>LangChain</li><li>FastAPI</li><li>pgvector</li><li>AWS</li><li>Docker</li><li>C++</li><li>Linux</li></ul>
   </div>
   <figure style="margin:0">
     <div class="code" role="img" aria-label="Python code for a RAG question-answering API">
       <div class="bar"><i></i><i></i><i></i><span>rag_api.py</span></div>
 <pre><span class="k">from</span> fastapi <span class="k">import</span> FastAPI
-<span class="k">from</span> langchain_openai <span class="k">import</span> ChatOpenAI, OpenAIEmbeddings
-<span class="k">from</span> langchain_pinecone <span class="k">import</span> PineconeVectorStore
+<span class="k">from</span> langchain_groq <span class="k">import</span> ChatGroq
+<span class="k">from</span> langchain_huggingface <span class="k">import</span> HuggingFaceEmbeddings
+<span class="k">from</span> langchain_postgres <span class="k">import</span> PGVector
 <span class="k">from</span> langchain_text_splitters <span class="k">import</span> RecursiveCharacterTextSplitter
 
-<span class="cm"># 1. chunk + embed docs into a vector store</span>
+<span class="cm"># chunk + embed docs into PostgreSQL (pgvector)</span>
 chunks = RecursiveCharacterTextSplitter(
     chunk_size=<span class="d">800</span>, chunk_overlap=<span class="d">120</span>
 ).split_documents(docs)
-store = PineconeVectorStore.<span class="f">from_documents</span>(chunks, OpenAIEmbeddings())
+store = PGVector.<span class="f">from_documents</span>(
+    chunks, <span class="f">HuggingFaceEmbeddings</span>(model_name=BGE), connection=DB_URL
+)
+llm = <span class="f">ChatGroq</span>(model=MODEL)
 
 app = FastAPI()
 
 <span class="f">@app.post</span>(<span class="s">"/ask"</span>)
 <span class="k">def</span> <span class="f">ask</span>(q: Query) -&gt; Answer:
-    hits = store.<span class="f">similarity_search_with_score</span>(q.text, k=<span class="d">4</span>)
+    hits = store.<span class="f">similarity_search_with_relevance_scores</span>(q.text, k=<span class="d">4</span>)
     hits = [d <span class="k">for</span> d, s <span class="k">in</span> hits <span class="k">if</span> s &gt; THRESHOLD]
     <span class="k">if not</span> hits:                <span class="cm"># off-topic: skip the LLM</span>
-        <span class="k">return</span> <span class="f">escalate</span>(q)          <span class="cm"># support ticket + priority</span>
+        <span class="k">return</span> FALLBACK_REPLY
     <span class="k">return</span> llm.<span class="f">invoke</span>(<span class="f">grounded_prompt</span>(q, hits))</pre>
     </div>
     <figcaption>A simplified sketch of a RAG Q&amp;A API</figcaption>
@@ -127,13 +131,13 @@ app = FastAPI()
   <h2>AI engineering stack</h2>
   <p class="lead">How I build an LLM app, from raw documents to an API, and the systems skills underneath it.</p>
   <div class="pipe" aria-label="RAG pipeline steps">
-    <div><b>Load</b><small>PDFs, manuals and docs ingested</small></div>
+    <div><b>Load</b><small>PDF and DOCX files, synced from AWS S3</small></div>
     <div><b>Chunk</b><small>Size and overlap tuned for retrieval</small></div>
-    <div><b>Embed</b><small>Embedding models turn chunks into vectors</small></div>
-    <div><b>Vector store</b><small>Pinecone for semantic search</small></div>
-    <div><b>Retrieve</b><small>Hybrid search, re-ranking, score filters</small></div>
-    <div><b>LLM</b><small>Grounded prompts, guardrails, tool calling</small></div>
-    <div class="hl"><b>FastAPI</b><small>Pydantic models, auth, chat memory</small></div>
+    <div><b>Embed</b><small>BGE embeddings turn chunks into vectors</small></div>
+    <div><b>Vector store</b><small>PostgreSQL with pgvector (HNSW, cosine)</small></div>
+    <div><b>Retrieve</b><small>Vector + keyword search, relevance threshold</small></div>
+    <div><b>LLM</b><small>Groq LLM, cited answers, guardrails, tool calling</small></div>
+    <div class="hl"><b>FastAPI</b><small>Auth, chat history, support tickets</small></div>
   </div>
   <div class="groups" id="groups"></div>
 </div></section>
@@ -154,18 +158,21 @@ app = FastAPI()
 </style>
 <section class="proj band" id="project"><div class="wrap">
   <div class="tag">Project</div>
-  <h2>RAG-based Q&amp;A assistant</h2>
-  <p class="lead">An internal assistant that answers questions from a small set of product documents, grounded in the source text, with a FastAPI backend.</p>
+  <h2>DocuMind: RAG-based customer support assistant</h2>
+  <p class="lead">A chatbot that answers support questions from company FAQ documents, cites the source of each answer and handles multi-turn conversations.</p>
   <div class="pcols">
     <ul>
-      <li>Built with LangChain and an OpenAI LLM.</li>
-      <li>Document ingestion with chunking, embeddings and Pinecone for semantic search.</li>
-      <li>Prompts that keep answers grounded in the retrieved context.</li>
-      <li>FastAPI endpoints with login, chat memory and hand-off to a support ticket when no answer is found.</li>
+      <li><b>Ingestion:</b> loads PDF and DOCX files, chunks the text and stores BGE embeddings in pgvector.</li>
+      <li><b>Hybrid search:</b> pairs vector search (HNSW, cosine) with PostgreSQL full-text keyword search.</li>
+      <li><b>Multi-turn chat:</b> rewrites follow-up questions so retrieval keeps the conversation's context.</li>
+      <li><b>Guardrails:</b> handle greetings, off-topic, confidential and sales questions, with a relevance threshold, a fallback reply and tool calling to close repeated off-topic chats.</li>
+      <li><b>APIs:</b> FastAPI endpoints for authentication, chat history and support tickets, with Alembic migrations.</li>
+      <li><b>Document sync:</b> detects new, changed or deleted files in AWS S3 and updates only those records.</li>
+      <li><b>Deployment:</b> AWS EC2 with Docker Compose, an IAM role for S3 and restricted security groups.</li>
     </ul>
     <div>
       <h3 style="font-size:18px;margin-bottom:12px">Tech stack</h3>
-      <ul class="chips"><li>Python</li><li>LangChain</li><li>FastAPI</li><li>Pydantic</li><li>Pinecone</li><li>OpenAI API</li></ul>
+      <ul class="chips"><li>Python</li><li>FastAPI</li><li>LangChain</li><li>PostgreSQL</li><li>pgvector</li><li>Groq LLM</li><li>SQLAlchemy</li><li>Docker</li><li>AWS</li></ul>
       <div class="soc" style="margin-top:24px" data-soc="github"></div>
     </div>
   </div>
@@ -234,9 +241,9 @@ footer{background:var(--deep);color:var(--mute);border-top:1px solid var(--edge)
 <script>
 {
 const groups=[
- {h:"LLMs & RAG",p:"Retrieval-augmented apps that stay grounded in source documents.",l:["LLMs","RAG","Chunking","Embeddings","Vector stores","Pinecone","Hybrid search","Re-ranking","Prompt engineering"]},
- {h:"Agentic AI",p:"Agents that plan, call tools and stay inside guardrails.",l:["LangChain","LangGraph","AI agents","Multi-agent systems","MCP","Tool calling","Guardrails"]},
- {h:"Python backend & APIs",p:"Typed, tested services that put models behind an API.",l:["Python","FastAPI","Pydantic","SQLAlchemy","REST APIs","SQLite","MySQL","Docker","Git","GCP","CI/CD"]},
+ {h:"LLMs & RAG",p:"Retrieval-augmented apps that stay grounded in source documents.",l:["LLMs","RAG","Prompt engineering","Chunking","Embeddings","Vector databases","pgvector","Hybrid & semantic search","Re-ranking"]},
+ {h:"Agentic AI",p:"Agents that plan, call tools and stay inside guardrails.",l:["LangChain","LangGraph","AI agents","MCP","Tool calling","Guardrails"]},
+ {h:"Python backend & cloud",p:"Services that put models behind an API, and the cloud setup to run them.",l:["Python","FastAPI","Pydantic","SQLAlchemy","REST APIs","PostgreSQL","MySQL","SQLite","AWS","GCP","Docker","CI/CD","Git","PySide6 / PyQt"]},
  {h:"C++ & Linux systems",s:1,p:"Used in production at NuSummit (NSEIT) and Chanakya Tradevistas: low-latency code, sockets and live troubleshooting.",l:["C / C++","Linux","Multithreading","TCP/UDP sockets","GDB","strace","Shell automation"]}
 ];
 document.getElementById('groups').innerHTML=groups.map(g=>`<div class="${g.s?'sys':''}"><h3>${g.h}</h3><p>${g.p}</p><ul class="chips">${g.l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
@@ -246,13 +253,13 @@ const jobs=[
   "Built quadratic regression models with NumPy and Pandas to improve calibration accuracy of measurement data.",
   "Implemented ML-based anomaly and outlier detection to flag faulty sensors, improving monitoring and analysis efficiency by <b>~30%</b>.",
   "Built spatial interpolation (IDW) and statistical metrics to turn sparse measurements into heatmaps.",
-  "Designed data collection pipelines with firmware API integration: job management, visualization and access control.",
+  "Designed data collection pipelines with API integration (job management, data visualization, access control) using Python, PyQt and SQLAlchemy.",
   "Led development end to end, from requirements and database schema to delivery, with senior management."]},
  {t:"System Analyst – Consultant",c:"NuSummit Technologies (NSEIT) · Mumbai",w:"Aug 2025 – Mar 2026",u:["C++","Linux","GDB","strace","TCP/UDP"],x:1,p:[
   "Wrote automated validation scripts for Market Data, Order Book and Trade Book entries, improving end-of-day validation efficiency by about <b>30%</b>.",
   "Built C++ utilities to automate user enable/disable requests; supported DC/DR deployments and mock drills with configuration fixes and pre-deployment checks.",
   "Troubleshot production issues by analysing Linux logs, workflows and TCP/UDP traffic with GDB and strace."]},
- {t:"Programmer Level 2",c:"Chanakya Tradevistas LLP · Mumbai",w:"Apr 2024 – Jul 2025",u:["C/C++","Linux","Multithreading","TCP sockets","MySQL"],x:1,p:[
+ {t:"Programmer Level 3",c:"Chanakya Tradevistas LLP · Mumbai",w:"Apr 2024 – Jul 2025",u:["C/C++","Linux","Multithreading","TCP sockets","MySQL"],x:1,p:[
   "Developed a low-latency C/C++ algorithmic trading system on real-time TBT data, improving order execution speed and accuracy by <b>30%</b> with dynamic pricing and SMA-based logic.",
   "Added a JavaFX UI for real-time order tracking and PnL reporting, using MySQL, SQLite, multithreading and TCP sockets.",
   "Designed a multi-client connector and automated 40+ Linux processes (deployment, logging, backups), cutting manual effort by <b>35%</b>."]}
